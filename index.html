@@ -40,9 +40,9 @@ let near=null;function hav(a,b,c,d){let rad=Math.PI/180,x=Math.sin((c-a)*rad/2)*
 function nearPage(){return '<h2>Was ist in meiner Nähe?</h2><div class="note">Nur auf Wunsch wird euer Standort einmal abgefragt. Die Entfernungen zu den bekannten Sehenswürdigkeiten werden auf dem Gerät berechnet; es sind Luftlinien, keine Gehstrecken.</div><button id="locate">📍 Standort bestimmen</button><p id="locmsg" role="status"></p><div id="nearresults">'+(near?nearHtml(near):'<p>Erlaubt den Standortzugriff, um die nächsten Orte zu sehen.</p>')+'</div><h3>Weitere Ziele</h3><div class="actions">'+link('https://maps.apple.com/?q=Öffentliche+Toiletten','Toiletten suchen')+link('https://maps.apple.com/?q=Caf%C3%A9','Kaffeehäuser suchen')+'</div>'}
 function nearHtml(pos){let all=DATA.days.flatMap((d,di)=>d.stops.map((s,i)=>[s[1],s[2],...d.coords[i],s[4],d.name])).concat(detours);return '<p class="muted">Standortgenauigkeit ungefähr '+Math.round(pos.accuracy)+' m. Die nächsten Ziele:</p>'+all.map(s=>({s,m:hav(pos.latitude,pos.longitude,s[2],s[3])})).sort((a,b)=>a.m-b.m).slice(0,12).map(({s,m})=>'<article class="card"><div class="time">'+(m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km')+' Luftlinie</div><h3>'+esc(s[0])+'</h3><p>'+esc(s[4])+'</p><div class="actions">'+link(apple(s[1],'w'),'Zu Fuß')+link(apple(s[1],'r'),'Öffis')+link(url(s[0]+' Wien','photos'),'Fotos')+readButton(s[0]+'. '+s[4])+'</div></article>').join('')}
 function locate(){let msg=document.getElementById('locmsg');if(!navigator.geolocation){msg.textContent='Standortzugriff nicht verfügbar.';return}msg.textContent='Standort wird ermittelt …';navigator.geolocation.getCurrentPosition(p=>{near=p.coords;if(active==='In der Nähe'){document.getElementById('nearresults').innerHTML=nearHtml(near);document.getElementById('locmsg').textContent='Standort ermittelt.'}},()=>{if(active==='In der Nähe')document.getElementById('locmsg').textContent='Standort nicht verfügbar. Bitte Safari-Standortfreigabe prüfen.'},{enableHighAccuracy:false,timeout:12000,maximumAge:60000})}
-async function offlineCheck(){let el=document.getElementById('offline-result');try{let c=await caches.open('wien-advent-v22');let x=await c.match(new URL('index.html',location.href).href);el.textContent=x&&navigator.serviceWorker.controller?'Offline-Inhalte gespeichert. Testet die App einmal im Flugmodus.':'Noch nicht bereit. Online erneut öffnen und neu laden.'}catch{el.textContent='Offline-Status nicht verfügbar.'}}
+async function offlineCheck(){let el=document.getElementById('offline-result');try{let c=await caches.open('wien-advent-v23');let x=await c.match(new URL('index.html',location.href).href);el.textContent=x&&navigator.serviceWorker.controller?'Offline-Inhalte gespeichert. Testet die App einmal im Flugmodus.':'Noch nicht bereit. Online erneut öffnen und neu laden.'}catch{el.textContent='Offline-Status nicht verfügbar.'}}
 font();
-if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{document.getElementById('status').textContent='Version 22 · Offline-Inhalte vorbereitet; im Flugmodus testen'}).catch(()=>{document.getElementById('status').textContent='Offline-Speicherung nicht verfügbar'})}
+if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{document.getElementById('status').textContent='Version 23 · Offline-Inhalte vorbereitet; im Flugmodus testen'}).catch(()=>{document.getElementById('status').textContent='Offline-Speicherung nicht verfügbar'})}
 
 
 /* WIEN_GUIDE_V3 – route-first personal travel guide */
@@ -599,5 +599,31 @@ planned9=function(){return new Set(DATA.days.flatMap((_,i)=>dayIds12(i)))};
 overviewIds9=function(){let ids=Object.keys(nodes);return overviewFilter9==='planned'?ids.filter(id=>!optional12(id)):overviewFilter9==='optional'?ids.filter(optional12):ids};
 const legend22=overviewLegend9;overviewLegend9=function(){return legend22().replace('Nummern zeigen die Reihenfolge pro Tag.','Alle eingeplanten Orte behalten ihre Tagesfarbe und Stationsnummer. Nur ausgewählte Tage zeigen die Routenlinie. Blassere Markierungen gehören zu anderen Tagen. Orange Z = noch nicht eingeplant. ✓ = besucht.')};
 const render22=render;render=function(){render22();let s=document.getElementById('status');if(s)s.textContent='Version 22 · Tagesfarben bleiben sichtbar'};
+
+
+/* WIEN_SATURDAY_V23 */
+const saturdayOld23=originalDefaults17[1].slice();
+nodes.majolika={id:'majolika',name:'Otto-Wagner-Häuser · Majolikahaus',addr:'Linke Wienzeile 40, 1060 Wien',lat:48.1979,lon:16.3577,time:'10:00',description:'Jugendstilfassaden am Naschmarkt: Majolikahaus und Musenhaus.',wiki:'Majolikahaus',archive:'Otto Wagner Wienzeilenhäuser',style:'Wiener Jugendstil, florale Keramik und vergoldete Ornamente.',history:'Otto Wagner errichtete die Wienzeilenhäuser 1898/99. Das Majolikahaus verdankt seinen Namen der Fassade aus glasierten Keramikplatten mit floralen Mustern. Das benachbarte Haus Linke Wienzeile 38 trägt goldene Ornamente von Koloman Moser. Die Häuser zeigen Wagners Verbindung von moderner städtischer Wohnarchitektur, praktischen Materialien und Kunst.',see:'Von der gegenüberliegenden Straßenseite die floralen Muster, Balkone und goldenen Medaillons vergleichen. Private Wohnhäuser, nur Außenbesichtigung.',refs:[],det:[]};
+short14.majolika='Otto Wagners Wienzeilenhäuser von 1898/99 verbinden moderne Wohnarchitektur mit Jugendstilornamenten.';
+practical.majolika=['15 Min.','Außen kostenlos','Kettenbrückengasse U4','Öffentlicher Gehsteig','Fassaden von gegenüber betrachten','https://www.wien.info/'];
+const saturdayNew23=['1-0','majolika','1-4','1-5','1-6','1-7','1-1','1-2','1-3'];
+defaults[1]=saturdayNew23.slice();originalDefaults17[1]=saturdayNew23.slice();
+const time23={'1-0':'09:00','majolika':'10:00','1-4':'11:00','1-5':'11:45','1-6':'12:15','1-7':'12:55','1-1':'14:40','1-2':'15:00','1-3':'16:00'};
+Object.entries(time23).forEach(([id,t])=>nodes[id].time=t);
+nodes['1-1'].description='Schlossfassade und Ehrenhof von außen; keine Schlossführung geplant.';
+nodes['1-2'].description='Kostenloser Schlosspark, Neptunbrunnen und optionaler Aufstieg zur Gloriette vor Sonnenuntergang; Park schließt 17:30.';
+nodes['1-3'].description='Ab 16 Uhr beleuchteter Weihnachtsmarkt, Abendessen und gemütlicher Ausklang; geöffnet bis 21 Uhr.';
+nodes['1-0'].way='Ab Karlsplatz zum Naschmarkt und Flohmarkt.';
+nodes['1-4'].way='Von den Wienzeilenhäusern über die Gumpendorfer Straße Richtung Spittelberg.';
+nodes['1-1'].way='Ab Rathaus mit Öffis nach Schönbrunn; aktuelle Verbindung in Google Maps prüfen.';
+nodes['1-3'].way='Vom Schlosspark zurück zum Ehrenhof.';
+DATA.days[1].subtitle='Naschmarkt, Ringstraße und Schönbrunn im Adventlicht';
+DATA.days[1].events='Schlosspark kostenlos bis 17:30; Sonnenuntergang gegen 16 Uhr. Gloriette-Aufstieg optional. Weihnachtsmarkt Schönbrunn bis 21 Uhr. Keine Schlossführung geplant.';
+const modes23=modeBetween;modeBetween=function(a,b){if(a==='1-7'&&b==='1-1')return 'transit';return modes23(a,b)};
+const custom23=Array.isArray(routeCfg[1])&&routeCfg[1].join('|')!==saturdayOld23.join('|');
+if(Array.isArray(routeCfg[1])&&!custom23&&!routeCfg[1].some(id=>saved[id])){routeCfg[1]=saturdayNew23.slice();store('wien-route-v3',routeCfg)}
+const page23=dayPage;dayPage=function(d,di){let r=page23(d,di);if(di!==1)return r;return '<div class="note"><b>Samstag neu geplant: Schönbrunn am Abend</b><p>09:00 Naschmarkt · 11:00 Spittelberg · 12:15 Parlament · 13:55 Öffis nach Schönbrunn · 15:00 Schlosspark · ab 16:00 Weihnachtsmarkt. Zeiten sind Richtwerte.</p>'+(allIds(1).join('|')!==saturdayNew23.join('|')?'<p>Eure individuell gespeicherte Route bleibt erhalten.</p><button data-saturday23>Neuen Samstagsplan übernehmen</button>':'')+'</div>'+r};
+document.addEventListener('click',e=>{if(!e.target.closest('button[data-saturday23]'))return;if(boundary17(1)>=0){alert('Besuchte Samstagsstationen bleiben geschützt. Bitte die übrigen Stationen im Routenplaner ändern.');return}if(!confirm('Den neuen Samstagsplan übernehmen? Individuelle Änderungen am Samstag werden ersetzt.'))return;saveRoute(1,saturdayNew23.slice());current14[1]=saturdayNew23[0];store('wien-current14',current14);render()});
+const render23=render;render=function(){render23();let s=document.getElementById('status');if(s)s.textContent='Version 23 · Schönbrunn am Abend'};
 
 render();</script></body></html>
