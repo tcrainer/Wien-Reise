@@ -40,9 +40,9 @@ let near=null;function hav(a,b,c,d){let rad=Math.PI/180,x=Math.sin((c-a)*rad/2)*
 function nearPage(){return '<h2>Was ist in meiner Nähe?</h2><div class="note">Nur auf Wunsch wird euer Standort einmal abgefragt. Die Entfernungen zu den bekannten Sehenswürdigkeiten werden auf dem Gerät berechnet; es sind Luftlinien, keine Gehstrecken.</div><button id="locate">📍 Standort bestimmen</button><p id="locmsg" role="status"></p><div id="nearresults">'+(near?nearHtml(near):'<p>Erlaubt den Standortzugriff, um die nächsten Orte zu sehen.</p>')+'</div><h3>Weitere Ziele</h3><div class="actions">'+link('https://maps.apple.com/?q=Öffentliche+Toiletten','Toiletten suchen')+link('https://maps.apple.com/?q=Caf%C3%A9','Kaffeehäuser suchen')+'</div>'}
 function nearHtml(pos){let all=DATA.days.flatMap((d,di)=>d.stops.map((s,i)=>[s[1],s[2],...d.coords[i],s[4],d.name])).concat(detours);return '<p class="muted">Standortgenauigkeit ungefähr '+Math.round(pos.accuracy)+' m. Die nächsten Ziele:</p>'+all.map(s=>({s,m:hav(pos.latitude,pos.longitude,s[2],s[3])})).sort((a,b)=>a.m-b.m).slice(0,12).map(({s,m})=>'<article class="card"><div class="time">'+(m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km')+' Luftlinie</div><h3>'+esc(s[0])+'</h3><p>'+esc(s[4])+'</p><div class="actions">'+link(apple(s[1],'w'),'Zu Fuß')+link(apple(s[1],'r'),'Öffis')+link(url(s[0]+' Wien','photos'),'Fotos')+readButton(s[0]+'. '+s[4])+'</div></article>').join('')}
 function locate(){let msg=document.getElementById('locmsg');if(!navigator.geolocation){msg.textContent='Standortzugriff nicht verfügbar.';return}msg.textContent='Standort wird ermittelt …';navigator.geolocation.getCurrentPosition(p=>{near=p.coords;if(active==='In der Nähe'){document.getElementById('nearresults').innerHTML=nearHtml(near);document.getElementById('locmsg').textContent='Standort ermittelt.'}},()=>{if(active==='In der Nähe')document.getElementById('locmsg').textContent='Standort nicht verfügbar. Bitte Safari-Standortfreigabe prüfen.'},{enableHighAccuracy:false,timeout:12000,maximumAge:60000})}
-async function offlineCheck(){let el=document.getElementById('offline-result');try{let c=await caches.open('wien-advent-v23');let x=await c.match(new URL('index.html',location.href).href);el.textContent=x&&navigator.serviceWorker.controller?'Offline-Inhalte gespeichert. Testet die App einmal im Flugmodus.':'Noch nicht bereit. Online erneut öffnen und neu laden.'}catch{el.textContent='Offline-Status nicht verfügbar.'}}
+async function offlineCheck(){let el=document.getElementById('offline-result');try{let c=await caches.open('wien-advent-v24');let x=await c.match(new URL('index.html',location.href).href);el.textContent=x&&navigator.serviceWorker.controller?'Offline-Inhalte gespeichert. Testet die App einmal im Flugmodus.':'Noch nicht bereit. Online erneut öffnen und neu laden.'}catch{el.textContent='Offline-Status nicht verfügbar.'}}
 font();
-if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{document.getElementById('status').textContent='Version 23 · Offline-Inhalte vorbereitet; im Flugmodus testen'}).catch(()=>{document.getElementById('status').textContent='Offline-Speicherung nicht verfügbar'})}
+if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{document.getElementById('status').textContent='Version 24 · Offline-Inhalte vorbereitet; im Flugmodus testen'}).catch(()=>{document.getElementById('status').textContent='Offline-Speicherung nicht verfügbar'})}
 
 
 /* WIEN_GUIDE_V3 – route-first personal travel guide */
@@ -625,5 +625,32 @@ if(Array.isArray(routeCfg[1])&&!custom23&&!routeCfg[1].some(id=>saved[id])){rout
 const page23=dayPage;dayPage=function(d,di){let r=page23(d,di);if(di!==1)return r;return '<div class="note"><b>Samstag neu geplant: Schönbrunn am Abend</b><p>09:00 Naschmarkt · 11:00 Spittelberg · 12:15 Parlament · 13:55 Öffis nach Schönbrunn · 15:00 Schlosspark · ab 16:00 Weihnachtsmarkt. Zeiten sind Richtwerte.</p>'+(allIds(1).join('|')!==saturdayNew23.join('|')?'<p>Eure individuell gespeicherte Route bleibt erhalten.</p><button data-saturday23>Neuen Samstagsplan übernehmen</button>':'')+'</div>'+r};
 document.addEventListener('click',e=>{if(!e.target.closest('button[data-saturday23]'))return;if(boundary17(1)>=0){alert('Besuchte Samstagsstationen bleiben geschützt. Bitte die übrigen Stationen im Routenplaner ändern.');return}if(!confirm('Den neuen Samstagsplan übernehmen? Individuelle Änderungen am Samstag werden ersetzt.'))return;saveRoute(1,saturdayNew23.slice());current14[1]=saturdayNew23[0];store('wien-current14',current14);render()});
 const render23=render;render=function(){render23();let s=document.getElementById('status');if(s)s.textContent='Version 23 · Schönbrunn am Abend'};
+
+
+/* WIEN_SUNDAY_V24 */
+const sundayOld24=originalDefaults17[2].slice();
+const sundayNew24=['2-0','2-1','2-2','2-3','1-1','1-2','1-3'];
+defaults[2]=sundayNew24.slice();originalDefaults17[2]=sundayNew24.slice();
+const time24={'2-0':'09:30','2-1':'10:15','2-2':'11:30','2-3':'12:45','1-1':'14:45','1-2':'15:00','1-3':'16:00'};
+Object.entries(time24).forEach(([id,t])=>nodes[id].time=t);
+nodes['2-0'].description='Oberes Belvedere von außen, historischer Staatsvertragsbalkon und kostenloser Barockgarten. Keine Museumsbesichtigung geplant.';
+nodes['2-0'].see='Schlossfassade, Spiegelteich, Balkon, Sphinxen und Gartenachsen. Vom oberen Garten Blick zum Unteren Belvedere.';
+nodes['2-1'].description='Weihnachtsmarkt ab 10 Uhr, anschließend Fahrt zum Hundertwasserhaus.';
+nodes['2-3'].description='Riesenrad, Prater und Mittagessen am Wintermarkt. Konzert ist nicht mehr eingeplant.';
+nodes['2-4'].time='Optional';
+DATA.days[2].subtitle='Belvedere von außen, Hundertwasser, Prater und Schönbrunn im Adventlicht';
+DATA.days[2].events='Keine Innenbesichtigung im Belvedere oder Schönbrunn, kein Abendkonzert. Schlosspark Schönbrunn bis 17:30, Weihnachtsmarkt bis 21 Uhr; Gloriette optional.';
+const modes24=modeBetween;modeBetween=function(a,b){if(a==='2-3'&&b==='1-1')return 'transit';return modes24(a,b)};
+// Transfer the three missed Saturday stops to Sunday, without removing any visited stop.
+const sch24=new Set(['1-1','1-2','1-3']);
+let sat24=allIds(1),keepSat24=sat24.filter(id=>!sch24.has(id)||saved[id]);
+defaults[1]=defaults[1].filter(id=>!sch24.has(id)||saved[id]);originalDefaults17[1]=defaults[1].slice();
+if(keepSat24.length!==sat24.length){routeCfg[1]=keepSat24;store('wien-route-v3',routeCfg)}
+DATA.days[1].subtitle='Naschmarkt und Ringstraße';
+DATA.days[1].events='Schönbrunn auf Sonntag verschoben; bereits besuchte Stationen bleiben erhalten.';
+if(Array.isArray(routeCfg[2])&&routeCfg[2].join('|')===sundayOld24.join('|')&&!routeCfg[2].some(id=>saved[id])){routeCfg[2]=sundayNew24.slice();store('wien-route-v3',routeCfg)}
+const page24=dayPage;dayPage=function(d,di){if(di===1){return '<div class="note"><b>Samstag abgeschlossen · Schönbrunn auf Sonntag verschoben</b></div>'+page23(d,di).replace(/^<div class="note">[\s\S]*?<\/div>/,'')}let r=page24(d,di);if(di!==2)return r;return '<div class="note"><b>Sonntag neu geplant: Schönbrunn am Abend</b><p>09:30 Belvedere (außen und Garten) · 10:15 Weihnachtsmarkt · 11:30 Hundertwasserhaus · 12:45 Prater und Mittagessen · 14:00 Öffis nach Schönbrunn · 15:00 Schlosspark · ab 16:00 Weihnachtsmarkt. Keine Schloss- oder Museumsführung, kein Konzert. Zeiten sind Richtwerte.</p>'+(allIds(2).join('|')!==sundayNew24.join('|')?'<p>Eure individuell gespeicherte Sonntagsroute bleibt erhalten.</p><button data-sunday24>Neuen Sonntagsplan übernehmen</button>':'')+'</div>'+r};
+document.addEventListener('click',e=>{if(!e.target.closest('button[data-sunday24]'))return;if(boundary17(2)>=0){alert('Besuchte Sonntagsstationen bleiben geschützt. Bitte die übrigen Stationen im Routenplaner ändern.');return}if(!confirm('Den neuen Sonntagsplan übernehmen? Individuelle Änderungen am Sonntag werden ersetzt.'))return;saveRoute(2,sundayNew24.slice());current14[2]=sundayNew24[0];store('wien-current14',current14);render()});
+const render24=render;render=function(){render24();let s=document.getElementById('status');if(s)s.textContent='Version 24 · Sonntag mit Schönbrunn'};
 
 render();</script></body></html>
